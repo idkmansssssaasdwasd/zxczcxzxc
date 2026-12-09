@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "overlaydeck",
+  "version": "${version}",
+  "name": "Overlay Deck",
+  "description": "Floating image, GIF and video overlays for your screen, managed from a polished in-game deck. Client-side only.",
+  "authors": ["You"],
+  "license": "MIT",
+  "icon": "assets/overlaydeck/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.overlaydeck.OverlayDeckClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

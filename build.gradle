@@ -1,0 +1,64 @@
+plugins {
+    // 1.21.11 is the last obfuscated Minecraft, so we use the (legacy-named) remapping Loom plugin id.
+    id 'fabric-loom' version "${loom_version}"
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    // Official Mojang mappings (names like GuiGraphics, KeyMapping, Identifier).
+    mappings loom.officialMojangMappings()
+
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+    // FFmpeg through JavaCV: decodes every common video format + audio. Bundled inside our jar (jar-in-jar).
+    // Natives are included for the 4 platforms below. Delete the platforms you do not need to make the jar smaller.
+    def bundle = { String n ->
+        add('implementation', n) { transitive = false }
+        add('include', n) { transitive = false }
+    }
+    def jcv = "1.5.12"
+    def ff = "7.1.1-1.5.12"
+    bundle("org.bytedeco:javacv:${jcv}")
+    bundle("org.bytedeco:javacpp:${jcv}")
+    bundle("org.bytedeco:ffmpeg:${ff}")
+    ["windows-x86_64", "linux-x86_64", "macosx-arm64", "macosx-x86_64"].each { p ->
+        bundle("org.bytedeco:javacpp:${jcv}:${p}")
+        bundle("org.bytedeco:ffmpeg:${ff}:${p}")
+    }
+
+    // WEBP support for ImageIO (BSD-3-Clause), bundled inside our jar.
+    include(implementation("com.twelvemonkeys.imageio:imageio-webp:3.12.0"))
+    include(implementation("com.twelvemonkeys.imageio:imageio-core:3.12.0"))
+    include(implementation("com.twelvemonkeys.common:common-lang:3.12.0"))
+    include(implementation("com.twelvemonkeys.common:common-io:3.12.0"))
+    include(implementation("com.twelvemonkeys.common:common-image:3.12.0"))
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+processResources {
+    inputs.property "version", project.version
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version
+    }
+}
